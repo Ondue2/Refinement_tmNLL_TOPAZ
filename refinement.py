@@ -795,13 +795,14 @@ class refinement():
 
         length = len(xpos)
         
-        ax[0].bar(xpos,  y_filtered, color="red", alpha=0.5, width=1.0)
+        ax[0].bar(xpos,  y_filtered, color="red", alpha=0.5, width=1.0, label=r"$I_{\mathrm{o}}$")
         ax[0].set_xlim(-0.5, length - 0.5)
         ax[0].set_yscale('log')
         ax[0].set_ylabel("Intensity (a. u.)")
-        ax[0].bar(xpos, y_cal_filtered, color="blue", alpha=0.5, width=1.0)
+        ax[0].bar(xpos, y_cal_filtered, color="blue", alpha=0.5, width=1.0, label=r"$I_{\mathrm{c}}$")
+        ax[0].legend(loc="upper left", frameon=False)
 
-        ax[1].set_ylabel("Normalized residual (a. u.)")
+        ax[1].set_ylabel("Weighted residual (a. u.)")
         ax[1].bar(xpos, residual_filtered, color="blue")
         ax[1].set_xlim(-0.5, length - 0.5)
         
@@ -824,6 +825,7 @@ class refinement():
         for i in range(10):
         
             mask = bin_indices == i
+            counts.append(np.sum(mask))
         
             if np.any(mask):
                 chi2_bins.append(np.mean(chi2_filtered[mask]))
@@ -834,7 +836,14 @@ class refinement():
         
         fig, ax = plt.subplots(1, 1, figsize=(15, 5))
         
-        ax.bar(centers, chi2_bins, width=0.8, alpha=0.7)
+        bars = ax.bar(centers, chi2_bins, width=0.8, alpha=0.7)
+        
+        ax.bar_label(
+            bars,
+            labels=[f"N = {n}" for n in counts],
+            padding=3,
+            fontsize=10
+        )
         
         ax.set_xlim(-0.5, 9.5)
         
@@ -847,7 +856,7 @@ class refinement():
         
         ax.set_ylim(0, 1.1 * max(np.nanmax(chi2_bins), self.chi2))
         
-        ax.set_ylabel(r"$\chi^2$")
+        ax.set_ylabel(r"$\chi^2_{\mathrm{bin}}$")
         ax.set_xlabel("Intensity range (% of maximum intensity)")
 
         if save == True:
