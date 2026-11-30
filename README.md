@@ -50,9 +50,9 @@ In the third cell, you are supposed to give the magnetic space group (MSG) to te
 
 For the magnetic moments, displacement, and ADP parameters, the parameters to be refined are the vector coefficients. The vectors will also be printed out if `print_freedoms` == **True**.
 
-Vector for magnetic moment: \[ma, mb, mc\] in units of the Bohr magneton. <br>
-Vector for displacement: \[Δx, Δy, Δz\] in the fractional coordinates. <br>
-Vector for ADP parameter: \[U11, U22, U33, U23, U13, U12\] in the unit of Å<sup>2</sub>.
+**Vector for magnetic moment**: \[ma, mb, mc\] in units of the Bohr magneton. <br>
+**Vector for displacement**: \[Δx, Δy, Δz\] in the fractional coordinates. <br>
+**Vector for ADP parameter**: \[U11, U22, U33, U23, U13, U12\] in the unit of Å<sup>2</sub>.
 
 Each key has a default value and bounds for optimization.
 
@@ -85,3 +85,10 @@ In the fourth cell, you can conduct refinement and see the results. Before condu
 You can implement differential evolution with `refinement.conduct_differential_evolution()` and minimize with `refinement.conduct_minimize_ls()`.
 
 ### Get results
+
+Using `refinement.process_results`, you can print out, return, and save the results. The results compose of six DataFrames.
+
+1. **symmetry_lattice_information**: This DataFrame contains lattice constans, lattice angles, and magnetic space group.
+<img width="368" height="38" alt="image" src="https://github.com/user-attachments/assets/e11bf5a4-7a60-47c1-94a0-70b4843c8deb" />
+
+2. **fitting_information**:
