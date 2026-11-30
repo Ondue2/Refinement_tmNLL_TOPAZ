@@ -25,7 +25,7 @@ The synthetic data is made by adopting the structural and magnetic parameters of
 
 ### Initialization
 
-<img width="893" height="555" alt="image" src="https://github.com/user-attachments/assets/0c7604e3-044d-4b6a-8280-0768d6d96d30" />
+<img width="1215" height="698" alt="image" src="https://github.com/user-attachments/assets/e3962aa4-7257-42fa-b013-d3631a342bac" />
 
 In the first cell, you should enter the initial parameters for refinement. Here, the values of Cr<sub>2</sub>O<sub>3</sub> were entered, and these values were also used to synthesize the data. If you disable refinement for some parameters, the values will be fixed at these initial values. These values are also used to estimate the rough scale of the data in the refinement program, so the parameters should not differ wildly from the true parameters. Recommendation is to use the values obtained from X-ray diffraction measurements.
 
