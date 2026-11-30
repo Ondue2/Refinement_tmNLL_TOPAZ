@@ -1,5 +1,5 @@
 # Refinement_tmNLL_TOPAZ
-Refinement program designed for neutron diffraction data obtained from TOPAZ at ORNL
+A refinement program designed for neutron diffraction data obtained from TOPAZ at ORNL
 
 This program can refine nuclear and magnetic structure for **k** = (0,0,0).
 
@@ -7,11 +7,11 @@ The program is written and tested in Python 3.13.
 
 **Required packages**: `numpy`, `scipy.optimize`, `pandas`, `matplotlib.pyplot`, `sympy`, `pymatgen.symmetry.maggroups`
 
-For the optimization method, this program supports global optimization using the differential evolution algorithm as well as local optimization using L-BFGS-B method. This code is designed to use global optimization first and polish with local optimization. 
+For the optimization method, this program supports global optimization using the differential evolution algorithm as well as local optimization using L-BFGS-B method. The recommend workflow is to refine the data with global optimization first and polish it with local optimization. 
 
 This program uses twice the mean negative log-Gaussian likelihood (tmNLL) as the objective to minimize instead of the conventional Chi2 objective. Using the tmNLL objective might mitigate statistical bias that occurs when using the conventional Chi2 objective with a weighting scheme. 
 
-This program uses the _SHELX_ weighting scheme with parameters _a_ and _b_ with _P_ = _I<sub>c</sub>_. Using _P_ = _I<sub>c_ instead of _P_ = (2*I<sub>c</sub>* + _I<sub>o</sub>_)/3 minimizes the statistical bias when the objective is tmNLL instead of Chi2. The parameters _a_ and _b_ are to be optimized, rather than fixed, and their effect flattens Chi2 when the objective is tmNLL.
+This program uses the _SHELX_ weighting scheme with parameters _a_ and _b_. Since this program uses tmNLL as a objective instead of Chi2, it uses _P_ = _I<sub>c_ instead of _P_ = (2*I<sub>c</sub>* + _I<sub>o</sub>_)/3. The parameters _a_ and _b_ are to be optimized, to best model the uncertainty.
 
 This program supports extinction correction based on the isotropic Becker-Coppens Type I Gaussian correction following _JANA_.
 
@@ -21,13 +21,13 @@ For details on the theoretical background of this program, please see [Theoretic
 
 You can use [Refinement_tmNLL_TOPAZ.ipynb](https://github.com/Ondue2/Refinement_tmNLL_TOPAZ/blob/main/Refinement_tmNLL_TOPAZ.ipynb) to implement the refinement code. In the notebook, there is a preset for refining synthetic data [Test data/Cr2O3_synthetic.hkl](https://github.com/Ondue2/Refinement_tmNLL_TOPAZ/blob/main/Test%20data/Cr2O3_synthetic.hkl) that you can use for the tutorial. 
 
-The synthetic data is made by adopting the structural and magnetic parameters of Cr<sub>2</sub>O<sub>3</sub> reported at [B J Brown _et al._, _J. Phys: Condens. Matter_ **14**, 1957 (2002)](https://iopscience.iop.org/article/10.1088/0953-8984/14/8/323). The ADP parameters are given arbitrarily (see the next subsection). To see whether the code captures the real uncertainty of the data beyond the reported uncertainty, we fixed the reported sigma values to unity but added Gaussian noise whose variance is given by 1 + (_aI<sub>c</sub>_)<sup>2</sup> + scale\**bI<sub>c</sub>* and used _a_ = 0.02, _b_ = 0.002, and scale = 0.02\*max(*I<sub>c</sub>*). 
+The synthetic data is made by adopting the structural and magnetic parameters of Cr<sub>2</sub>O<sub>3</sub> reported at [B J Brown _et al._, _J. Phys: Condens. Matter_ **14**, 1957 (2002)](https://iopscience.iop.org/article/10.1088/0953-8984/14/8/323). The ADP parameters are given arbitrarily (see the next subsection). To see whether the code captures the real uncertainty of the data when the reported uncertainty is unreliable, we fixed the reported sigma values to unity but added Gaussian noise whose variance is given by 1 + (_aI<sub>c</sub>_)<sup>2</sup> + scale\**bI<sub>c</sub>* and used _a_ = 0.02, _b_ = 0.002, and scale = 0.02\*max(*I<sub>c</sub>*). 
 
 ### Initialization
 
 <img width="893" height="555" alt="image" src="https://github.com/user-attachments/assets/0c7604e3-044d-4b6a-8280-0768d6d96d30" />
 
-In the first cell, you should enter the initial parameters for refinement. Here, the values of Cr<sub>2</sub>O<sub>3</sub> were entered, and these values were also used to synthesize the data. If you disable refinement for some parameters, the values will be fixed at these initial values. These values are also used to estimate the rough scale of the data in the refinement program, so the parameters should not differ wildly from the true parameters. I recommend using the values obtained from X-ray diffraction measurements.
+In the first cell, you should enter the initial parameters for refinement. Here, the values of Cr<sub>2</sub>O<sub>3</sub> were entered, and these values were also used to synthesize the data. If you disable refinement for some parameters, the values will be fixed at these initial values. These values are also used to estimate the rough scale of the data in the refinement program, so the parameters should not differ wildly from the true parameters. Recommendation is to use the values obtained from X-ray diffraction measurements.
 
 ### Import data
 
@@ -88,7 +88,35 @@ You can implement differential evolution with `refinement.conduct_differential_e
 
 Using `refinement.process_results`, you can print out, return, and save the results. The results compose of six DataFrames.
 
-1. **symmetry_lattice_information**: This DataFrame contains lattice constans, lattice angles, and magnetic space group.
-<img width="368" height="38" alt="image" src="https://github.com/user-attachments/assets/e11bf5a4-7a60-47c1-94a0-70b4843c8deb" />
+1. **symmetry_lattice_information**: This DataFrame contains lattice constans, lattice angles, and magnetic space group. <br><br>
+<img width="368" height="38" alt="image" src="https://github.com/user-attachments/assets/e11bf5a4-7a60-47c1-94a0-70b4843c8deb" /> <br>
 
-2. **fitting_information**:
+2. **fitting_information**: This DataFrame contains metrics about fitting quality, such as wGOF, R, wR2, tmNLL, and weighting parameters _a_ and _b_. R is calcuated only using the positive _I<sub>o</sub>_. <br><br>
+<img width="378" height="41" alt="image" src="https://github.com/user-attachments/assets/695ef6c6-1f3f-4949-8ad7-861dab395608" /> <br>
+It is impressieve that the refinement almost correctly captured the synthetic weighting parameters (_a_ = 0.02, _b_ = 0.002).
+
+3. **magnetic_information**: This DataFrame contains refined magnetic moments. <br><br>
+<img width="318" height="45" alt="image" src="https://github.com/user-attachments/assets/f6cd783c-14ce-4033-bdee-90746785621c" /> <br>
+
+4. **structural_information**: This DataFrame contains refined structural parameters. U_egen is the eigenvalues of U matrices, which should be positive. <br><br>
+<img width="639" height="234" alt="image" src="https://github.com/user-attachments/assets/df9e0ff1-0d30-4397-9144-53aa5c1dae1c" /> <br>
+
+5. **scale_ect_information**: This DataFrame contains the (normalized) scale parameter and extinction parameter g. <br><br>
+<img width="188" height="63" alt="image" src="https://github.com/user-attachments/assets/a6d41195-c501-49eb-947c-136c42a1d812" /> <br>
+
+6. **fitting_params**: This DataFrame contains the values, error (calcauted from Jacobian with fixed weight), and activeness (True for refinement enable and False for refinement disable) of all keys. <br><br>
+<img width="340" height="342" alt="image" src="https://github.com/user-attachments/assets/d9eb092b-7679-4adc-9499-ba7045b6a26f" /> <br>
+
+Using the arguments of `print_out`, `return_out`, `save` of `refinement.process_results`, you can print out, return, and save these DataFrames. 
+
+You can alo plot the fitting results using `refinement.plot_results` and save the plot as a figure using the argument `save`. It generates two plots. The first one shows *I<sub>o</sub>* (the red bar) and *I<sub>c</sub>* (the blue bar) in the upper panel and the corresponding weighted residual in the lower panel. <br><br>
+
+<img width="1244" height="631" alt="image" src="https://github.com/user-attachments/assets/623c420c-e5d8-401d-b1d1-13aeb4c3c0e8" /> <br>
+
+The second plot shows the reduced Chi2 for each bin with different intensity range (the blue bar) and the reduced Chi2 for all data (the dashed blue line). The annotation N = number displays how many peaks are in the intensity range. <br><br>
+
+<img width="1232" height="437" alt="image" src="https://github.com/user-attachments/assets/f1e160fe-c6e5-4f3c-81a5-f674773d23ae" />
+
+
+
+
