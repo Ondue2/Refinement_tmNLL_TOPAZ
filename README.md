@@ -109,7 +109,7 @@ It is impressieve that the refinement almost correctly captured the synthetic we
 
 Using the arguments of `print_out`, `return_out`, `save` of `refinement.process_results`, you can print out, return, and save these DataFrames. 
 
-You can alo plot the fitting results using `refinement.plot_results` and save the plot as a figure using the argument `save`. It generates two plots. The first one shows *I<sub>o</sub>* (the red bar) and *I<sub>c</sub>* (the blue bar) in the upper panel and the corresponding weighted residual in the lower panel. <br><br>
+You can alo plot the fitting results using `refinement.plot_results` and save the plot as a figure using the argument `save`. In the plot, only hkl peaks whose *I<sub>c</sub>* are larger than 1e-6\*max(*I<sub>c</sub>*) are used. It generates two plots. The first one shows *I<sub>o</sub>* (the red bar) and *I<sub>c</sub>* (the blue bar) in the upper panel (logarithm y scale) and the corresponding weighted residual in the lower panel. <br><br>
 
 <img width="1244" height="631" alt="image" src="https://github.com/user-attachments/assets/623c420c-e5d8-401d-b1d1-13aeb4c3c0e8" /> <br>
 
